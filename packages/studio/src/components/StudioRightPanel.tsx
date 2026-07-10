@@ -6,7 +6,7 @@ import { BlockParamsPanel } from "./editor/BlockParamsPanel";
 import { RenderQueue } from "./renders/RenderQueue";
 import { SlideshowPanel } from "./panels/SlideshowPanel";
 import type { SceneInfo } from "./panels/SlideshowPanel";
-import { VariablesPanel } from "./panels/VariablesPanel";
+import { VariablesPanel, type StudioEditPersistenceProps } from "./panels/VariablesPanel";
 import { PanelTabButton } from "./PanelTabButton";
 import { usePreviewVariablesStore } from "../hooks/previewVariablesStore";
 import type { RenderJob } from "./renders/useRenderQueue";
@@ -20,7 +20,6 @@ import type { Composition } from "@hyperframes/sdk";
 import type { EditHistoryKind } from "../utils/editHistory";
 import { useSlideshowPersist, type UseSlideshowPersistParams } from "../hooks/useSlideshowPersist";
 import { DesignPanelPromoteProvider } from "./DesignPanelPromoteProvider";
-
 import { useStudioPlaybackContext, useStudioShellContext } from "../contexts/StudioContext";
 import { usePanelLayoutContext } from "../contexts/PanelLayoutContext";
 import { useFileManagerContext } from "../contexts/FileManagerContext";
@@ -36,7 +35,7 @@ import type { BackgroundRemovalProgress } from "./editor/propertyPanelTypes";
 import { timelineKeysForSelections, type ToggleHiddenHandler } from "../utils/studioHelpers";
 import { useInspectorSplitResize } from "../hooks/useInspectorSplitResize";
 
-export interface StudioRightPanelProps {
+export interface StudioRightPanelProps extends StudioEditPersistenceProps {
   designPanelActive: boolean;
   activeBlockParams?: {
     blockName: string;
@@ -102,7 +101,6 @@ export function StudioRightPanel({
     handlePanelResizeMove,
     handlePanelResizeEnd,
   } = usePanelLayoutContext();
-
   const {
     previewIframeRef,
     projectId,
@@ -113,7 +111,6 @@ export function StudioRightPanel({
     renderQueue,
   } = useStudioShellContext();
   const { captionEditMode, refreshKey } = useStudioPlaybackContext();
-
   const {
     domEditSelection,
     domEditGroupSelections,
@@ -157,7 +154,6 @@ export function StudioRightPanel({
     handleGsapRemoveKeyframe,
     handleGsapConvertToKeyframes,
   } = useDomEditContext();
-
   const {
     assets,
     fontAssets,
@@ -169,7 +165,6 @@ export function StudioRightPanel({
     writeProjectFile,
     fileTree,
   } = useFileManagerContext();
-
   // Discrete ops (toggle, reorder, add/delete, hotspot): persist immediately,
   // no coalescing — each is a distinct user action that deserves its own undo entry.
   const onPersistSlideshow = useSlideshowPersist({
@@ -182,7 +177,6 @@ export function StudioRightPanel({
     domEditSaveTimestampRef,
     publishSdkSession,
   });
-
   // Notes path: persists are debounced in SlideshowPanel; coalesceKey ensures
   // rapid writes collapse into a single undo entry via the save-queue infra.
   const onPersistSlideshowNotes = useSlideshowPersist({
@@ -196,7 +190,6 @@ export function StudioRightPanel({
     publishSdkSession,
     coalesceKey: activeCompPath ? `slideshow-notes:${activeCompPath}` : "slideshow-notes",
   });
-
   const {
     layersPanePercent,
     splitContainerRef,
@@ -205,17 +198,14 @@ export function StudioRightPanel({
     handleInspectorSplitResizeEnd,
   } = useInspectorSplitResize();
   const backgroundRemovalAbortRef = useRef<AbortController | null>(null);
-
   useEffect(
     () => () => {
       backgroundRemovalAbortRef.current?.abort();
     },
     [],
   );
-
   const renderJobs = renderQueue.jobs as RenderJob[];
   const inspectorTabActive = rightPanelTab === "design" || rightPanelTab === "layers";
-
   // Derive scene list from the live clip manifest in the preview iframe.
   // fallow-ignore-next-line complexity
   const slideshowScenes = useMemo<SceneInfo[]>(() => {

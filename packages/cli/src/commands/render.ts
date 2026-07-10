@@ -6,6 +6,7 @@ import { createRenderPlan, type RenderFormat } from "./render/plan.js";
 import { presentRenderPlan } from "./render/present.js";
 import { executeRenderPlan } from "./render/execute.js";
 export { resolveBrowserGpuForCli } from "./render/plan.js";
+// Test-only seam retained at the command boundary for render behavior tests.
 export { renderLintContinuationHint } from "./render/execute.js";
 
 export const examples: Example[] = [
