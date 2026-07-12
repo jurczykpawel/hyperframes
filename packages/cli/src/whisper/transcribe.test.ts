@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { dtwPresetForModel } from "./transcribe.js";
+import { dtwPresetForModel, initialModelForLanguage } from "./transcribe.js";
 
 describe("dtwPresetForModel", () => {
   // The large family is the regression: model files are hyphenated but
@@ -21,4 +21,18 @@ describe("dtwPresetForModel", () => {
       expect(dtwPresetForModel(model)).toBe(model);
     },
   );
+});
+
+describe("initialModelForLanguage", () => {
+  test("uses the multilingual model before downloading for explicit German", () => {
+    expect(initialModelForLanguage("small.en", "de")).toBe("small");
+  });
+
+  test("keeps English-only models for English locale variants", () => {
+    expect(initialModelForLanguage("small.en", "en-US")).toBe("small.en");
+  });
+
+  test("keeps an already multilingual model unchanged", () => {
+    expect(initialModelForLanguage("large-v3", "de")).toBe("large-v3");
+  });
 });
