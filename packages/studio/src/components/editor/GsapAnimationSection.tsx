@@ -5,6 +5,7 @@ import { Section } from "./propertyPanelPrimitives";
 import { ADD_METHODS, ADD_METHOD_LABELS, METHOD_TOOLTIPS } from "./gsapAnimationConstants";
 import { AnimationCard } from "./AnimationCard";
 import type { GsapAnimationEditCallbacks } from "./gsapAnimationCallbacks";
+import { usePlayerStore } from "../../player";
 
 interface GsapAnimationSectionProps extends GsapAnimationEditCallbacks {
   animations: GsapAnimation[];
@@ -35,6 +36,8 @@ export const GsapAnimationSection = memo(function GsapAnimationSection({
   onUnroll,
 }: GsapAnimationSectionProps) {
   const [addMenuOpen, setAddMenuOpen] = useState(false);
+  const focusedEaseSegment = usePlayerStore((s) => s.focusedEaseSegment);
+  const setFocusedEaseSegment = usePlayerStore((s) => s.setFocusedEaseSegment);
 
   return (
     <Section title="Animation" icon={<Film size={15} />}>
@@ -58,6 +61,10 @@ export const GsapAnimationSection = memo(function GsapAnimationSection({
               key={anim.id}
               animation={anim}
               defaultExpanded={index === 0}
+              focusedSegment={
+                focusedEaseSegment?.animationId === anim.id ? focusedEaseSegment : null
+              }
+              onFocusSegmentConsumed={() => setFocusedEaseSegment(null)}
               onUpdateProperty={onUpdateProperty}
               onUpdateMeta={onUpdateMeta}
               onDeleteAnimation={onDeleteAnimation}
