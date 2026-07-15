@@ -8,6 +8,7 @@ import { AnimationCard } from "./AnimationCard";
 import { ADD_METHODS, ADD_METHOD_LABELS, METHOD_TOOLTIPS } from "./gsapAnimationConstants";
 import type { GsapAnimationEditCallbacks } from "./gsapAnimationCallbacks";
 import { deriveElementTiming } from "./propertyPanelFlatTimingDerivation";
+import { usePlayerStore } from "../../player";
 
 export function FlatTimingRow({
   element,
@@ -123,6 +124,11 @@ export function FlatMotionSection({
   onAddAnimation: (method: "to" | "from" | "set" | "fromTo") => void;
 } & GsapAnimationEditCallbacks) {
   const [addMenuOpen, setAddMenuOpen] = useState(false);
+  // Same owner as the legacy GsapAnimationSection: the inline timeline ease
+  // button routes through setFocusedEaseSegment, and the matching card expands
+  // straight to its ease editor (PropertyPanelFlat opens the Motion group).
+  const focusedEaseSegment = usePlayerStore((s) => s.focusedEaseSegment);
+  const setFocusedEaseSegment = usePlayerStore((s) => s.setFocusedEaseSegment);
 
   return (
     <div className="space-y-3">
@@ -155,6 +161,10 @@ export function FlatMotionSection({
                   animation={anim}
                   defaultExpanded={index === 0}
                   flat
+                  focusedSegment={
+                    focusedEaseSegment?.animationId === anim.id ? focusedEaseSegment : null
+                  }
+                  onFocusSegmentConsumed={() => setFocusedEaseSegment(null)}
                   {...callbacks}
                 />
               ))}
